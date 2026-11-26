@@ -1,4 +1,23 @@
-# SynthMind AI — Análisis y síntesis de documentos con Gemini
+# SynthMind AI
+
+## 60-second pitch
+
+**Problem.** Dense documents (papers, reports, contracts) take hours to read critically, and a plain summary hides what is actually claimed.
+
+**Solution.** A prototype that reads a PDF, TXT or Markdown file and returns a structured analysis: the key concepts, a confidence indicator per concept, and a synthesized report, using Google's Gemini 2.5 models.
+
+**Stack.** Python, FastAPI with a single-page interface, a Streamlit dashboard as an alternative front end, Gemini API, report generation, automated tests.
+
+**Decisions worth a look.**
+1. Output is structured (concepts and certainty), not a free-form summary, so it can be checked.
+2. Two interfaces share the same engine (`gemini_engine.py`).
+3. It is labeled as a portfolio prototype: results come from a language model and must be reviewed before any legal, financial or academic use.
+
+---
+
+## Documentación en español
+
+### SynthMind AI — Análisis y síntesis de documentos con Gemini
 
 SynthMind AI es un prototipo de aplicación para análisis crítico, extracción estructurada de conceptos y síntesis de documentos densos (PDF, TXT, MD) mediante los modelos Gemini 2.5 (Flash y Pro) de Google. Es un proyecto de portafolio: no tiene demo alojada públicamente y sus resultados son generados por un modelo de lenguaje, por lo que deben revisarse antes de usarse en decisiones legales, financieras o académicas.
 
