@@ -1,89 +1,36 @@
-# SynthMind AI
+# SynthMind AI | Análisis estructurado de documentos
 
-## 60-second pitch
+Sube un PDF con texto seleccionable o un archivo TXT o Markdown, y elige qué quieres revisar: **conceptos y argumentos**, **vacíos en el texto** o **una síntesis**. El prototipo devuelve un resultado estructurado que puedes revisar contra el original y exportar como Markdown o HTML.
 
-**Problem.** Dense documents (papers, reports, contracts) take hours to read critically, and a plain summary hides what is actually claimed.
+[Ver un ejemplo ficticio sin API](examples/revision-ficticia.md) · [Ejecutar en local](#ejecutar-en-local) · [English overview](#english-overview)
 
-**Solution.** A prototype that reads a PDF, TXT or Markdown file and returns a structured analysis: the key concepts, a confidence indicator per concept, and a synthesized report, using Google's Gemini 2.5 models.
+## Prueba de cinco minutos
 
-**Stack.** Python, FastAPI with a single-page interface, a Streamlit dashboard as an alternative front end, Gemini API, report generation, automated tests.
+1. Copia el [texto ficticio de muestra](examples/revision-ficticia.md#entrada-ficticia). No necesita contener nombres ni documentos reales.
+2. En la interfaz local, elige «Conceptos y argumentos». Compara cada afirmación relevante con la fuente: ¿es una observación del documento o una conclusión que el modelo añadió?
+3. Exporta el informe y marca qué conclusiones sostendrías después de la revisión. El puntaje de certeza lo genera el modelo; no es una probabilidad calibrada ni mide si una afirmación es verdadera.
 
-**Decisions worth a look.**
-1. Output is structured (concepts and certainty), not a free-form summary, so it can be checked.
-2. Two interfaces share the same engine (`gemini_engine.py`).
-3. It is labeled as a portfolio prototype: results come from a language model and must be reviewed before any legal, financial or academic use.
+**Estado:** prototipo de portafolio sin una demo pública confirmada. Ejecutar la interfaz en tu computadora no significa que el análisis sea offline: el texto extraído se envía a Gemini. Usa material ficticio o autorizado, no expedientes, contratos confidenciales ni otros datos personales. La revisión humana sigue siendo necesaria.
 
----
+## Ejecutar en local
 
-## Documentación en español
+Con Python 3.10 o superior, desde la carpeta del proyecto:
 
-### SynthMind AI — Análisis y síntesis de documentos con Gemini
-
-SynthMind AI es un prototipo de aplicación para análisis crítico, extracción estructurada de conceptos y síntesis de documentos densos (PDF, TXT, MD) mediante los modelos Gemini 2.5 (Flash y Pro) de Google. Es un proyecto de portafolio: no tiene demo alojada públicamente y sus resultados son generados por un modelo de lenguaje, por lo que deben revisarse antes de usarse en decisiones legales, financieras o académicas.
-
-Incluye dos interfaces:
-1.  **SPA Interactiva (FastAPI + Tailwind CSS)**: Interfaz de una sola página con modo oscuro, tarjetas de conceptos dinámicas, barra de certeza e indicadores paso a paso.
-2.  **Dashboard Streamlit**: Una versión alternativa pensada para desplegarse en Streamlit Community Cloud.
-
----
-
-## 🚀 Requisitos e Instalación Local
-
-### 1. Requisitos Previos
-*   **Python 3.10 o superior** instalado.
-*   Una **API Key de Gemini** de Google (Consíguela gratis en [Google AI Studio](https://aistudio.google.com/)).
-
-### 2. Instalación de Dependencias
-Abre la terminal en esta carpeta y ejecuta:
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
+python -m uvicorn app:app --host 127.0.0.1 --port 8000
 ```
 
----
+Abre http://127.0.0.1:8000. Para un análisis real necesitas tu propia clave de Gemini. Configura `GEMINI_API_KEY` en tu entorno local o usa el campo de la interfaz; no guardes la clave en el código. Usa la aplicación solo en local para este recorrido.
 
-## 💻 Ejecución en Local (Windows)
+La interfaz alternativa se inicia con `python -m streamlit run streamlit_app.py`. Para las pruebas, instala `httpx` con `python -m pip install httpx` y ejecuta `python -m pytest test_app.py`; la prueba del motor sustituye la llamada a Gemini por una respuesta ficticia.
 
-Hemos creado scripts de ejecución rápida para que no tengas que escribir comandos en la consola:
+## Cómo está armado
 
-*   **Para usar la interfaz web moderna (FastAPI)**:
-    Haz doble clic en el archivo `start_fastapi.bat`. Se abrirá automáticamente tu navegador en [http://localhost:8000](http://localhost:8000).
-*   **Para usar la interfaz de Streamlit**:
-    Haz doble clic en el archivo `start_streamlit.bat`.
+- [FastAPI e interfaz web](app.py) y [alternativa Streamlit](streamlit_app.py).
+- [Extracción de texto, análisis y esquemas](gemini_engine.py).
+- [Exportación de informes](report_generator.py) y [pruebas](test_app.py).
 
-*(En macOS o Linux, puedes usar los archivos equivalentes `.sh` ejecutando `bash start_fastapi.sh` o `bash start_streamlit.sh` en la terminal).*
+## English overview
 
----
-
-## ☁️ Guía de Despliegue en la Nube
-
-Los planes gratuitos de Streamlit y Render permiten desplegarlo sin costo de servidor, con límites de uso. El uso de la API de Gemini depende de la cuota de tu propia clave (el nivel gratuito tiene límites y condiciones que pueden cambiar).
-
-### Opción A: Streamlit Community Cloud (Recomendado — 2 Minutos)
-1.  Sube esta carpeta a un repositorio público o privado en tu cuenta de **GitHub**.
-2.  Inicia sesión en [Streamlit Share](https://share.streamlit.io/).
-3.  Haz clic en **"New app"** y vincula tu repositorio de GitHub.
-4.  Define el archivo principal (`Main file path`) como `streamlit_app.py`.
-5.  Despliega. Tu aplicación estará disponible con un dominio público HTTPS y certificado de seguridad.
-6.  *Opcional*: Si no deseas ingresar la API Key manualmente cada vez, ve a **Advanced Settings -> Secrets** en el panel de tu app en Streamlit y añade tu clave:
-    ```toml
-    GEMINI_API_KEY = "tu_api_key_aqui"
-    ```
-
-### Opción B: Render.com (Para el Servidor FastAPI)
-1.  Sube la carpeta a un repositorio de **GitHub**.
-2.  Crea un nuevo servicio web ("Web Service") en **Render.com**.
-3.  Vincula tu repositorio.
-4.  Establece el comando de inicio (`Start Command`) como:
-    ```bash
-    uvicorn app:app --host 0.0.0.0 --port $PORT
-    ```
-5.  En la pestaña de variables de entorno, añade `GEMINI_API_KEY` con tu clave de Google.
-
----
-
-## 🧪 Pruebas Unitarias
-
-Para verificar que todos los extractores de PDF y el motor estructurado de Gemini funcionen adecuadamente en tu sistema, puedes ejecutar el set de pruebas con:
-```bash
-pytest test_app.py
-```
+SynthMind AI is a Python prototype that turns text-based PDFs, TXT and Markdown documents into structured concepts, gaps or summaries. Open the [synthetic walkthrough](examples/revision-ficticia.md) without a key, or run FastAPI or Streamlit locally using your own Gemini key. Extracted text is sent to the model; do not submit confidential documents. Model confidence is not a calibrated accuracy measure.
